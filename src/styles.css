@@ -524,16 +524,16 @@ dd {
   }
 }
 .gallery {
-  position: relative;
   margin-top: 48px;
 }
+/* A row holds a whole number of pictures and ends where the text above it ends. */
 .gallery ul {
+  --n: 5;
+  --gap: 16px;
   display: flex;
-  gap: 12px;
+  gap: var(--gap);
   overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scroll-padding-inline: max(var(--gutter), calc(50vw - 580px));
-  padding-inline: max(var(--gutter), calc(50vw - 580px));
+  scroll-snap-type: x mandatory;
   list-style: none;
   scrollbar-width: none;
 }
@@ -541,49 +541,99 @@ dd {
   display: none;
 }
 .gallery li {
-  flex: 0 0 220px;
+  flex: 0 0 calc((100% - (var(--n) - 1) * var(--gap)) / var(--n));
   scroll-snap-align: start;
+}
+.gallery li button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.gallery li button:focus-visible {
+  outline-offset: -3px;
 }
 .gallery li img {
   width: 100%;
   height: auto;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: var(--surface);
+}
+@media (max-width: 1023px) {
+  .gallery ul {
+    --n: 3;
+  }
+}
+@media (max-width: 599px) {
+  .gallery ul {
+    --n: 2;
+    --gap: 12px;
+  }
+  .gallery li button {
+    border-radius: 16px;
+  }
 }
 .turn {
-  display: none;
+  display: flex;
+  align-items: center;
   gap: 8px;
-  max-width: 1200px;
-  margin: 16px auto 0;
-  padding-inline: var(--gutter);
+  margin-top: 16px;
 }
-@media (min-width: 768px) {
-  .gallery li {
-    flex-basis: 264px;
-  }
-  .turn {
-    display: flex;
-  }
-}
-.turn button {
+.arrow,
+.close {
   display: grid;
   place-items: center;
-  width: 40px;
   height: 40px;
   border: 1px solid var(--line);
-  border-radius: 50%;
+  border-radius: 999px;
   background: var(--surface);
   color: var(--ink);
+  font: inherit;
+  font-size: 14px;
   cursor: pointer;
 }
-.turn button:disabled {
+.arrow {
+  width: 40px;
+}
+.close {
+  margin-left: auto;
+  padding-inline: 16px;
+}
+.arrow:disabled {
   opacity: 0.4;
   cursor: default;
 }
 .turn svg {
   width: 20px;
   height: 20px;
+}
+dialog {
+  width: min(calc(100vw - 40px), calc((100dvh - 112px) * 0.46));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  overflow: visible;
+}
+dialog::backdrop {
+  background: rgba(5, 6, 14, 0.86);
+}
+dialog img {
+  width: 100%;
+  height: auto;
+  border-radius: 20px;
+}
+dialog .turn {
+  --line: rgba(255, 255, 255, 0.24);
+  --surface: rgba(255, 255, 255, 0.1);
+  --ink: #fff;
+  font-size: 14px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
 }
 .note {
   margin-top: 24px;

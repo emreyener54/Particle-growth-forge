@@ -28,7 +28,8 @@ def save(im: Image.Image, name: str, q: int = 80) -> None:
 def shot(job) -> None:
     src, name = job
     im = Image.open(src).convert("RGB")
-    for w in (300, 600):
+    # 300 and 600 for the row, 1000 for the enlarged picture.
+    for w in (300, 600, 1000):
         save(im.resize((w, round(im.height * w / im.width)), Image.LANCZOS), f"{name}-{w}.webp", 80)
 
 

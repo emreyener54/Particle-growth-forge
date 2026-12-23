@@ -6,9 +6,14 @@ import { Mark } from './Mark';
 
 type AppId = keyof typeof STORE;
 
+/** Whole pictures, a rowful at a time, inside the page's own margins. One opens larger. */
 function Gallery({ app, lang, t, labels }: { app: AppId; lang: Lang; t: Copy[AppId]; labels: Copy['gallery'] }) {
   const list = useRef<HTMLUListElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
   const [end, setEnd] = useState({ left: true, right: false });
+  const [open, setOpen] = useState<number | null>(null);
+  const last = t.shots.length - 1;
+  const src = (n: number, w: number) => `/img/${app}/${lang}/${n}-${w}.webp`;
 
   useEffect(() => {
     const el = list.current;
@@ -23,38 +28,77 @@ function Gallery({ app, lang, t, labels }: { app: AppId; lang: Lang; t: Copy[App
     };
   }, []);
 
+  useEffect(() => {
+    if (open !== null && !dialog.current?.open) dialog.current?.showModal();
+  }, [open]);
+
   const turn = (by: number) => {
     const el = list.current;
-    el?.scrollBy({ left: by * el.clientWidth * 0.8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    el?.scrollBy({ left: by * el.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
+  const step = (by: number) => setOpen((i) => (i === null ? i : Math.min(last, Math.max(0, i + by))));
 
   return (
-    <div className="gallery">
-      <ul ref={list} tabIndex={0} aria-label={t.gallery}>
-        {t.shots.map(({ n, alt }) => (
+    <div className="wrap gallery">
+      <ul ref={list} aria-label={t.gallery}>
+        {t.shots.map(({ n, alt }, i) => (
           <li key={n}>
-            <img
-              src={`/img/${app}/${lang}/${n}-600.webp`}
-              srcSet={`/img/${app}/${lang}/${n}-300.webp 300w, /img/${app}/${lang}/${n}-600.webp 600w`}
-              sizes="(min-width: 768px) 264px, 220px"
-              width={600}
-              height={1304}
-              loading="lazy"
-              decoding="async"
-              alt={alt}
-            />
+            <button type="button" onClick={() => setOpen(i)} aria-label={`${labels.open}: ${alt}`}>
+              <img
+                src={src(n, 600)}
+                srcSet={`${src(n, 300)} 300w, ${src(n, 600)} 600w`}
+                sizes="220px"
+                width={600}
+                height={1304}
+                loading="lazy"
+                decoding="async"
+                alt={alt}
+              />
+            </button>
           </li>
         ))}
       </ul>
       <div className="turn">
-        <button type="button" onClick={() => turn(-1)} disabled={end.left} aria-label={labels.prev}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6" /></svg>
-        </button>
-        <button type="button" onClick={() => turn(1)} disabled={end.right} aria-label={labels.next}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6" /></svg>
-        </button>
+        <Arrow left onClick={() => turn(-1)} disabled={end.left} label={labels.prev} />
+        <Arrow onClick={() => turn(1)} disabled={end.right} label={labels.next} />
       </div>
+      <dialog
+        ref={dialog}
+        aria-label={t.gallery}
+        onClose={() => setOpen(null)}
+        onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowLeft') step(-1);
+          if (e.key === 'ArrowRight') step(1);
+        }}
+      >
+        {open !== null && (
+          <>
+            <img src={src(t.shots[open].n, 1000)} width={1000} height={2173} alt={t.shots[open].alt} />
+            <div className="turn">
+              <Arrow left onClick={() => step(-1)} disabled={open === 0} label={labels.prevOne} />
+              <span>
+                {open + 1} / {last + 1}
+              </span>
+              <Arrow onClick={() => step(1)} disabled={open === last} label={labels.nextOne} />
+              <button type="button" className="close" onClick={() => dialog.current?.close()}>
+                {labels.close}
+              </button>
+            </div>
+          </>
+        )}
+      </dialog>
     </div>
+  );
+}
+
+function Arrow({ left, label, ...rest }: { left?: boolean; label: string; onClick: () => void; disabled: boolean }) {
+  return (
+    <button type="button" className="arrow" aria-label={label} {...rest}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d={left ? 'M14 6l-6 6 6 6' : 'M10 6l6 6-6 6'} />
+      </svg>
+    </button>
   );
 }
 

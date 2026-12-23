@@ -32,7 +32,7 @@ export interface Copy {
   hero: { title: [string, string]; body: string; cut: string; day: string; night: string };
   earthsafe: Product;
   starslicer: Product;
-  gallery: { prev: string; next: string };
+  gallery: { prev: string; next: string; prevOne: string; nextOne: string; open: string; close: string };
   services: { title: string; body: string; items: { title: string; text: string }[] };
   contact: { title: string; body: string; button: string };
   footer: { privacy: string; terms: string; support: string; rights: string };
@@ -103,7 +103,7 @@ export const COPY: Record<Lang, Copy> = {
       ],
       note: 'Free to play, in English and Turkish.',
     },
-    gallery: { prev: 'Previous screens', next: 'Next screens' },
+    gallery: { prev: 'Previous screens', next: 'Next screens', prevOne: 'Previous', nextOne: 'Next', open: 'Enlarge', close: 'Close' },
     services: {
       title: 'The same work, for your company',
       body: 'We design, launch and look after our own apps every day. We do it for other companies too.',
@@ -185,7 +185,7 @@ export const COPY: Record<Lang, Copy> = {
       ],
       note: 'Ücretsiz oynanır; Türkçe ve İngilizce.',
     },
-    gallery: { prev: 'Önceki ekranlar', next: 'Sonraki ekranlar' },
+    gallery: { prev: 'Önceki ekranlar', next: 'Sonraki ekranlar', prevOne: 'Önceki', nextOne: 'Sonraki', open: 'Büyüt', close: 'Kapat' },
     services: {
       title: 'Aynı işi sizin için de yapıyoruz',
       body: 'Kendi uygulamalarımızı her gün tasarlıyor, yayımlıyor ve büyütüyoruz. Bunu başka şirketler için de yapıyoruz.',
